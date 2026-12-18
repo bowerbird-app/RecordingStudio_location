@@ -36,29 +36,37 @@ module RecordingStudioLocation
         end
 
         def candidates
-          Array(@payload["predictions"]).filter_map { |prediction| candidate_for(prediction) }
+          return [] unless @payload.is_a?(Hash)
+
+          Array(@payload["suggestions"]).filter_map { |suggestion| candidate_for(suggestion) }
         end
 
         private
 
-        def candidate_for(prediction)
-          label = prediction["description"].to_s.strip
-          id = prediction["place_id"].to_s.strip
+        def candidate_for(suggestion)
+          prediction = suggestion.is_a?(Hash) ? suggestion["placePrediction"] : nil
+          label, id = prediction_label_and_id(prediction)
+          return if label.nil?
+
+          name = prediction.dig("structuredFormat", "mainText", "text")
+          Candidate.new(id: id, label: label, name: name, raw: prediction)
+        end
+
+        def prediction_label_and_id(prediction)
+          return unless prediction.is_a?(Hash)
+
+          label = prediction.dig("text", "text").to_s.strip
+          id = prediction["placeId"].to_s.strip
           return if label.empty? || id.empty?
 
-          Candidate.new(
-            id: id,
-            label: label,
-            name: prediction.dig("structured_formatting", "main_text"),
-            raw: prediction
-          )
+          [label, id]
         end
       end
 
       class DetailsMapper
         def initialize(payload)
           @payload = payload
-          @place = payload["result"]
+          @place = payload if payload.is_a?(Hash) && !payload.key?("error")
         end
 
         def result
@@ -70,16 +78,16 @@ module RecordingStudioLocation
         private
 
         def mapped_attributes
-          geometry.merge(AddressComponents.new(@place["address_components"]).to_h).merge(
-            name: @place["name"].to_s.strip.presence,
-            formatted_address: @place["formatted_address"],
+          geometry.merge(AddressComponents.new(@place["addressComponents"]).to_h).merge(
+            name: @place.dig("displayName", "text").to_s.strip.presence,
+            formatted_address: @place["formattedAddress"],
             raw: @payload
           )
         end
 
         def geometry
-          location = @place.dig("geometry", "location") || {}
-          { latitude: location["lat"], longitude: location["lng"] }
+          location = @place["location"] || {}
+          { latitude: location["latitude"], longitude: location["longitude"] }
         end
       end
     end

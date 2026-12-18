@@ -120,7 +120,7 @@ Optional ENV overrides, which win when set:
 - `RECORDING_STUDIO_LOCATION_MAP_PROVIDER`
 - `RECORDING_STUDIO_LOCATION_MAP_BROWSER_API_KEY`
 
-Do not commit the key. Do not put it in `config/recording_studio_location.yml`. For Google search, enable Places API (legacy) as well as Geocoding on that key.
+Do not commit the key. Do not put it in `config/recording_studio_location.yml`. For Google search, enable Places API (New) as well as the Geocoding API on that key. `geocode`, `reverse`, and address-depth details use Geocoding only.
 
 ## YAML
 

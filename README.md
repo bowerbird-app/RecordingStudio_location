@@ -215,7 +215,7 @@ recording_studio_location:
     api_key: "..."
 ```
 
-Enable the Places API (legacy) on that key as well as Geocoding if you want as-you-type search. The geocoding API key never goes to the browser. Engine endpoints (`GET /recording_studio_location/searches` and `GET /recording_studio_location/places`) proxy the adapter after a logged-in user check. Recording Studio API exposes geocode and reverse as named endpoints. Place search and place details stay off that API so MCP does not call the paid geocoder.
+Enable Places API (New) on that key as well as the Geocoding API if you want as-you-type search. Place search and full place details call Places API (New). `geocode`, `reverse`, and `details` with `depth: :address` stay on the Geocoding API. The geocoding API key never goes to the browser. Engine endpoints (`GET /recording_studio_location/searches` and `GET /recording_studio_location/places`) proxy the adapter after a logged-in user check. Recording Studio API exposes geocode and reverse as named endpoints. Place search and place details stay off that API so MCP does not call the paid geocoder.
 
 ```ruby
 RecordingStudioLocation.configure do |config|
@@ -440,7 +440,7 @@ Turn on `:api_access_point` on roots that should hold API clients, and add `Reco
 
 Engine internals for install, config, migrations, and local setup live in `docs/recording_studio_location/`.
 
-The dummy app pins Recording Studio `v7.8.0`, Accessible `v0.55.0`, Root Switchable `v0.16.1`, Metrics `v0.9.2`, Trashable `v1.2.3`, Cache `v0.7.1`, Recording Studio API `v1.19.0`, Admin `v2.19.1`, Logs `v0.8.2`, Moveable `v6.0.3`, Icons `v0.4.2`, and FlatPack `0.2.0`. Location is `0.15.0`. The dummy copies core migrations `20261114090000_add_root_recording_id_to_recording_studio_events` and `20261116120000_add_recording_studio_events_timeline_index`, and Recording Studio API `20261117000024_add_owner_to_recording_studio_api_api_clients`. It does not copy the Recording Studio 7.4, 7.5, or 7.7 migrations. `RecordingStudio.root_recording_for` only finds a root. Seeds call `create_root_recording!`.
+The dummy app pins Recording Studio `v7.8.0`, Accessible `v0.55.0`, Root Switchable `v0.16.1`, Metrics `v0.9.2`, Trashable `v1.2.3`, Cache `v0.7.1`, Recording Studio API `v1.19.0`, Admin `v2.19.1`, Logs `v0.8.2`, Moveable `v6.0.3`, Icons `v0.4.2`, and FlatPack `0.2.0`. Location is `0.16.0`. The dummy copies core migrations `20261114090000_add_root_recording_id_to_recording_studio_events` and `20261116120000_add_recording_studio_events_timeline_index`, and Recording Studio API `20261117000024_add_owner_to_recording_studio_api_api_clients`. It does not copy the Recording Studio 7.4, 7.5, or 7.7 migrations. `RecordingStudio.root_recording_for` only finds a root. Seeds call `create_root_recording!`.
 
 Dummy credentials (`test/dummy/config/credentials.yml.enc`) are encrypted with the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY` or put that key in `test/dummy/config/master.key` (gitignored). Keep the encrypted file; do not generate a per-repo dummy key.
 

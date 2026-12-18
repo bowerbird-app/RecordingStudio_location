@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.16.0
+
+Bump to `0.16.0`. No Location migration.
+
+Google place search and full place details call Places API (New). Enable Places API (New) on the server key. The legacy Places API is no longer called. A key that only has the legacy Places API will fail search and full place details.
+
+`geocode`, `reverse`, and `details` with `depth: :address` stay on the Geocoding API. Geocoding-only keys still support `geocode!`, `reverse!`, and address-depth details. The API key for Places requests is sent as `X-Goog-Api-Key` and is not put in the URL.
+
 ## 0.15.0
 
 Bump to `0.15.0`. No Location migration.
