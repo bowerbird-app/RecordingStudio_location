@@ -97,6 +97,8 @@ class GeocoderGoogleTest < Minitest::Test
 
     Net::HTTP.stub(:start, ->(*) { raise "live network is not allowed" }) do
       adapter.geocode("Fitzroy")
+      assert_empty adapter.search("Fitzroy")
+      adapter.details("ChIJ-fitzroy", depth: :full)
     end
   end
 
@@ -161,35 +163,43 @@ class GeocoderGoogleTest < Minitest::Test
     assert started
   end
 
+  AUTOCOMPLETE_FIELD_MASK = "suggestions.placePrediction.placeId," \
+                            "suggestions.placePrediction.text.text," \
+                            "suggestions.placePrediction.structuredFormat.mainText.text"
+
   AUTOCOMPLETE_PAYLOAD = {
-    "status" => "OK",
-    "predictions" => [
+    "suggestions" => [
       {
-        "description" => "Melbourne Convention and Exhibition Centre, South Wharf VIC, Australia",
-        "place_id" => "ChIJ-mcec",
-        "structured_formatting" => { "main_text" => "Melbourne Convention and Exhibition Centre" }
-      }
+        "placePrediction" => {
+          "placeId" => "ChIJ-mcec",
+          "text" => {
+            "text" => "Melbourne Convention and Exhibition Centre, South Wharf VIC, Australia"
+          },
+          "structuredFormat" => {
+            "mainText" => { "text" => "Melbourne Convention and Exhibition Centre" }
+          }
+        }
+      },
+      { "queryPrediction" => { "text" => { "text" => "melbourne cafes" } } }
     ]
   }.freeze
 
   DETAILS_PAYLOAD = {
-    "status" => "OK",
-    "result" => {
-      "name" => "Melbourne Convention and Exhibition Centre",
-      "formatted_address" => "1 Convention Centre Place, South Wharf VIC 3006, Australia",
-      "geometry" => { "location" => { "lat" => -37.8253, "lng" => 144.952 } },
-      "address_components" => [
-        { "long_name" => "1", "short_name" => "1", "types" => ["street_number"] },
-        { "long_name" => "Convention Centre Place", "short_name" => "Convention Centre Pl", "types" => ["route"] },
-        { "long_name" => "South Wharf", "short_name" => "South Wharf", "types" => %w[locality political] },
-        { "long_name" => "Victoria", "short_name" => "VIC", "types" => %w[administrative_area_level_1 political] },
-        { "long_name" => "Australia", "short_name" => "AU", "types" => %w[country political] },
-        { "long_name" => "3006", "short_name" => "3006", "types" => ["postal_code"] }
-      ]
-    }
+    "id" => "ChIJ-mcec",
+    "displayName" => { "text" => "Melbourne Convention and Exhibition Centre" },
+    "formattedAddress" => "1 Convention Centre Place, South Wharf VIC 3006, Australia",
+    "location" => { "latitude" => -37.8253, "longitude" => 144.952 },
+    "addressComponents" => [
+      { "longText" => "1", "shortText" => "1", "types" => ["street_number"] },
+      { "longText" => "Convention Centre Place", "shortText" => "Convention Centre Pl", "types" => ["route"] },
+      { "longText" => "South Wharf", "shortText" => "South Wharf", "types" => %w[locality political] },
+      { "longText" => "Victoria", "shortText" => "VIC", "types" => %w[administrative_area_level_1 political] },
+      { "longText" => "Australia", "shortText" => "AU", "types" => %w[country political] },
+      { "longText" => "3006", "shortText" => "3006", "types" => ["postal_code"] }
+    ]
   }.freeze
 
-  def test_search_maps_autocomplete_predictions_without_live_network
+  def test_search_posts_places_autocomplete_without_live_network
     captured = []
     adapter = google_adapter(captured, "200", JSON.generate(AUTOCOMPLETE_PAYLOAD))
 
@@ -199,26 +209,36 @@ class GeocoderGoogleTest < Minitest::Test
     assert_equal "ChIJ-mcec", results.first.id
     assert_equal "Melbourne Convention and Exhibition Centre, South Wharf VIC, Australia", results.first.label
     assert_equal "Melbourne Convention and Exhibition Centre", results.first.name
-    assert_includes captured.first.path, "/maps/api/place/autocomplete/json"
-    assert_includes captured.first.query, "input=melbourne"
-    assert_includes captured.first.query, "sessiontoken=session-1"
+    request = captured.first
+    assert_equal :post, request.verb
+    assert_equal "/v1/places:autocomplete", request.path
+    assert_nil request.query
+    assert_equal AUTOCOMPLETE_FIELD_MASK, request.field_mask
+    assert_equal({ "input" => "melbourne", "sessionToken" => "session-1" }, JSON.parse(request.body))
+    refute_includes request.uri.to_s, "test-key"
+    refute_includes request.body, "test-key"
     refute_includes JSON.generate(results.first.as_json), "test-key"
   end
 
-  def test_search_returns_empty_for_zero_results_and_blank_query
+  def test_search_omits_a_blank_session_and_returns_empty_without_suggestions
     captured = []
-    adapter = google_adapter(captured, "200", JSON.generate({ "status" => "ZERO_RESULTS", "predictions" => [] }))
+    adapter = google_adapter(captured, "200", JSON.generate({ "suggestions" => [] }))
 
     assert_equal [], adapter.search("nowhere")
     assert_equal [], adapter.search(" ")
     assert_equal 1, captured.size
+    assert_equal({ "input" => "nowhere" }, JSON.parse(captured.first.body))
+    refute_includes captured.first.body, "sessionToken"
+
+    absent = google_adapter([], "200", JSON.generate({}))
+    assert_equal [], absent.search("melbourne")
   end
 
-  def test_details_full_uses_place_details_and_maps_name
+  def test_details_full_uses_places_api_new_and_maps_name
     captured = []
     adapter = google_adapter(captured, "200", JSON.generate(DETAILS_PAYLOAD))
 
-    result = adapter.details("ChIJ-mcec", depth: :full, session: "session-1")
+    result = adapter.details("ChIJ/mcec", depth: :full, session: "session-1")
 
     assert_equal "Melbourne Convention and Exhibition Centre", result.name
     assert_equal "1 Convention Centre Place", result.address_line_1
@@ -227,9 +247,55 @@ class GeocoderGoogleTest < Minitest::Test
     assert_equal "3006", result.postal_code
     assert_equal "AU", result.country_code
     assert_in_delta(-37.8253, result.latitude)
-    assert_includes captured.first.path, "/maps/api/place/details/json"
-    assert_includes captured.first.query, "place_id=ChIJ-mcec"
-    assert_includes captured.first.query, "sessiontoken=session-1"
+    assert_in_delta 144.952, result.longitude
+    request = captured.first
+    assert_equal :get, request.verb
+    assert_equal "/v1/places/ChIJ%2Fmcec", request.path
+    assert_equal "sessionToken=session-1", request.query
+    assert_equal "id,displayName,formattedAddress,addressComponents,location", request.field_mask
+    assert_nil request.body
+    refute_includes request.uri.to_s, "test-key"
+  end
+
+  def test_places_requests_send_the_key_only_as_a_header
+    response = response_double("200", JSON.generate(AUTOCOMPLETE_PAYLOAD))
+    details = response_double("200", JSON.generate(DETAILS_PAYLOAD))
+    adapter = RecordingStudioLocation::Geocoder::Google.new(api_key: "test-key")
+    seen = []
+
+    fake_start = lambda do |host, port, *args, **options, &block|
+      assert_equal "places.googleapis.com", host
+      assert_equal 443, port
+      assert_equal true, options[:use_ssl] || args.include?(:use_ssl)
+      http = Object.new
+      http.define_singleton_method(:request) do |request|
+        seen << request
+        request.path.include?("autocomplete") ? response : details
+      end
+      block.call(http)
+    end
+
+    Net::HTTP.stub(:start, fake_start) do
+      adapter.search("melbourne", session: "session-1")
+      adapter.details("ChIJ-mcec", depth: :full, session: "session-1")
+    end
+
+    autocomplete, place = seen
+    assert_equal "POST", autocomplete.method
+    assert_equal "application/json", autocomplete["Content-Type"]
+    assert_equal "test-key", autocomplete["X-Goog-Api-Key"]
+    assert_equal AUTOCOMPLETE_FIELD_MASK, autocomplete["X-Goog-FieldMask"]
+    refute_includes autocomplete.path, "test-key"
+    refute_includes autocomplete.body, "test-key"
+
+    assert_equal "GET", place.method
+    assert_nil place["Content-Type"]
+    assert_equal "test-key", place["X-Goog-Api-Key"]
+    assert_equal "id,displayName,formattedAddress,addressComponents,location", place["X-Goog-FieldMask"]
+    assert_includes place.path, "/v1/places/ChIJ-mcec"
+    assert_includes place.path, "sessionToken=session-1"
+    refute_includes place.path, "test-key"
+    refute_includes place.path, "key="
   end
 
   def test_details_address_uses_geocode_by_id
@@ -254,20 +320,62 @@ class GeocoderGoogleTest < Minitest::Test
   end
 
   def test_search_and_details_errors_do_not_leak_the_key
-    denied = google_adapter([], "200", JSON.generate({ "status" => "REQUEST_DENIED" }))
+    denied_body = JSON.generate(
+      "error" => {
+        "code" => 403,
+        "message" => "The provided API key is invalid: test-key",
+        "status" => "PERMISSION_DENIED"
+      }
+    )
+    denied = google_adapter([], "403", denied_body)
+    missing = google_adapter([], "404", "raw body mentions test-key")
+    status_missing = google_adapter(
+      [],
+      "400",
+      JSON.generate("error" => { "code" => 400, "message" => "unknown test-key", "status" => "NOT_FOUND" })
+    )
+    bad_json = google_adapter([], "200", "{not json")
 
-    error = assert_raises(RecordingStudioLocation::Geocoder::RequestError) { denied.search("Melbourne") }
-    refute_includes error.message, "test-key"
+    denied_error = assert_raises(RecordingStudioLocation::Geocoder::RequestError) { denied.search("Melbourne") }
+    not_found = assert_raises(RecordingStudioLocation::Geocoder::NotFound) { missing.details("missing", depth: :full) }
+    status_not_found = assert_raises(RecordingStudioLocation::Geocoder::NotFound) do
+      status_missing.details("missing", depth: :full)
+    end
+    json_error = assert_raises(RecordingStudioLocation::Geocoder::RequestError) { bad_json.search("Melbourne") }
+
+    [denied_error, not_found, status_not_found, json_error].each do |error|
+      refute_includes error.message, "test-key"
+    end
+    assert_includes denied_error.message, "PERMISSION_DENIED"
+    refute_includes denied_error.message, "invalid"
+    refute_includes not_found.message, "raw body"
+    assert_includes status_not_found.message, "places.googleapis.com"
+    refute_includes status_not_found.message, "?"
   end
 
   def test_transport_errors_become_request_errors
     adapter = RecordingStudioLocation::Geocoder::Google.new(api_key: "test-key")
 
-    Net::HTTP.stub(:start, ->(*) { raise SocketError, "offline" }) do
-      error = assert_raises(RecordingStudioLocation::Geocoder::RequestError) { adapter.geocode("Fitzroy") }
-      assert_includes error.message, "SocketError"
-      refute_includes error.message, "test-key"
+    Net::HTTP.stub(:start, ->(*) { raise SocketError, "offline test-key" }) do
+      geocode_error = assert_raises(RecordingStudioLocation::Geocoder::RequestError) { adapter.geocode("Fitzroy") }
+      search_error = assert_raises(RecordingStudioLocation::Geocoder::RequestError) { adapter.search("Fitzroy") }
+      assert_includes geocode_error.message, "SocketError"
+      assert_includes search_error.message, "SocketError"
+      refute_includes geocode_error.message, "test-key"
+      refute_includes search_error.message, "test-key"
+      refute_includes search_error.message, "offline"
     end
+  end
+
+  def test_places_error_without_a_status_uses_the_http_code
+    body = JSON.generate("error" => { "code" => 500, "message" => "backend said test-key" })
+    adapter = google_adapter([], "500", body)
+
+    error = assert_raises(RecordingStudioLocation::Geocoder::RequestError) { adapter.search("Melbourne") }
+
+    assert_includes error.message, "HTTP 500"
+    refute_includes error.message, "test-key"
+    refute_includes error.message, "backend"
   end
 
   private

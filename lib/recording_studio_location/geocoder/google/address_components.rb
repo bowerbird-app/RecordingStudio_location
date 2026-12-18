@@ -54,11 +54,21 @@ module RecordingStudioLocation
         private
 
         def long_name(type)
-          text(@by_type.dig(type, "long_name"))
+          component_text(type, %w[longText long_name])
         end
 
         def short_name(type)
-          text(@by_type.dig(type, "short_name"))
+          component_text(type, %w[shortText short_name])
+        end
+
+        def component_text(type, keys)
+          component = @by_type[type]
+          return if component.nil?
+
+          keys.each do |key|
+            value = text(component[key])
+            return value if value
+          end
         end
 
         def text(value)

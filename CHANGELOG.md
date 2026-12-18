@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-18
+
+### Changed
+
+- Google place search and full place details call Places API (New). Search is `POST https://places.googleapis.com/v1/places:autocomplete`. Place details are `GET https://places.googleapis.com/v1/places/{place_id}`. The API key is sent as `X-Goog-Api-Key`. It is not in the URL.
+- `geocode`, `reverse`, and `details` with `depth: :address` still call the Geocoding API (`maps.googleapis.com/maps/api/geocode/json`).
+
+### Upgrade notes
+
+- Bump to `0.16.0`. No Location migration.
+- Hosts that search places must enable Places API (New) on the server key. This gem no longer calls the legacy Places API. A key that only has the legacy Places API will fail search and full place details. Geocoding-only keys still support `geocode!`, `reverse!`, and address-depth details.
+
 ## [0.15.0] - 2026-11-24
 
 ### Changed
@@ -431,7 +443,8 @@
 
 Maps, geocoding, spatial search, and domain-specific parent models are intentionally absent.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.12.5...v0.13.0

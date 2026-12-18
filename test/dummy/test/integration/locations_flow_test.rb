@@ -151,6 +151,7 @@ class LocationsFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "location[country_code]"
     refute_includes response.body, "mapbox"
     refute_includes response.body, "googleapis"
+    refute_includes response.body, "places.googleapis.com"
     refute_includes response.body, "key="
     assert_includes response.body, "map-url-template-value"
     assert_select "iframe[title]"

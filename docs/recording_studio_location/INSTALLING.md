@@ -70,7 +70,7 @@ Rebuild with `bin/rails tailwindcss:build`.
 
 ## After install
 
-1. Review the initializer. Geocoding and search stay off until Rails credentials include `recording_studio_location.geocoder.provider` and `api_key`. Enable Places API (legacy) on a Google key if you want search.
+1. Review the initializer. Geocoding and search stay off until Rails credentials include `recording_studio_location.geocoder.provider` and `api_key`. Enable Places API (New) and the Geocoding API on a Google key if you want search. Address-depth lookups use Geocoding only.
 2. Copy migrations and migrate.
 3. Enable `:location` on the parents that should hold a place.
 4. Rebuild Tailwind and confirm the importmap pin for Location controllers.

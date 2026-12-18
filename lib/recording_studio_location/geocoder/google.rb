@@ -4,9 +4,14 @@ module RecordingStudioLocation
   module Geocoder
     class Google < Adapter
       GEOCODE_ENDPOINT = "https://maps.googleapis.com/maps/api/geocode/json"
-      AUTOCOMPLETE_ENDPOINT = "https://maps.googleapis.com/maps/api/place/autocomplete/json"
-      DETAILS_ENDPOINT = "https://maps.googleapis.com/maps/api/place/details/json"
-      DETAILS_FIELDS = "name,address_component,geometry,formatted_address,place_id"
+      AUTOCOMPLETE_ENDPOINT = "https://places.googleapis.com/v1/places:autocomplete"
+      AUTOCOMPLETE_FIELD_MASK = %w[
+        suggestions.placePrediction.placeId
+        suggestions.placePrediction.text.text
+        suggestions.placePrediction.structuredFormat.mainText.text
+      ].join(",")
+      PLACE_ENDPOINT = "https://places.googleapis.com/v1/places"
+      PLACE_FIELD_MASK = "id,displayName,formattedAddress,addressComponents,location"
       ATTRIBUTION_TEXT = "Powered by Google"
 
       def initialize(api_key:, http: nil)
@@ -34,12 +39,11 @@ module RecordingStudioLocation
         input = query.to_s.strip
         return [] if input.empty?
 
-        params = { input: input }
-        params[:sessiontoken] = session if session.present?
-        payload, uri = request(AUTOCOMPLETE_ENDPOINT, params)
-        return [] if @client.zero_results?(payload)
-
-        @client.assert_ok!(payload, uri)
+        payload = @client.post_json(
+          AUTOCOMPLETE_ENDPOINT,
+          autocomplete_body(input, session),
+          field_mask: AUTOCOMPLETE_FIELD_MASK
+        )
         AutocompleteMapper.new(payload).candidates
       end
 
@@ -76,11 +80,22 @@ module RecordingStudioLocation
       end
 
       def place_details(place_id, session:)
-        params = { place_id: place_id, fields: DETAILS_FIELDS }
-        params[:sessiontoken] = session if session.present?
-        payload, uri = request(DETAILS_ENDPOINT, params)
-        @client.assert_ok!(payload, uri)
+        payload = @client.get_place(
+          "#{PLACE_ENDPOINT}/#{URI.encode_www_form_component(place_id)}",
+          place_session(session),
+          field_mask: PLACE_FIELD_MASK
+        )
         DetailsMapper.new(payload).result
+      end
+
+      def autocomplete_body(input, session)
+        body = { input: input }
+        body[:sessionToken] = session if session.present?
+        body
+      end
+
+      def place_session(session)
+        session.present? ? { sessionToken: session } : {}
       end
 
       def request(endpoint, params)
