@@ -10,5 +10,5 @@ RecordingStudioApi.configure do |config|
   config.rate_limit_api_pre_auth_enabled = false
   config.rate_limit_api_enabled = false
   config.rate_limit_fail_closed = false
-  config.api_management_authorization_required = false
+  config.root_type = "Workspace"
 end

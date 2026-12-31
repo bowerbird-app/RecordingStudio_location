@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioLocationTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.16.0", ::RecordingStudioLocation::VERSION
+    assert_equal "0.17.0", ::RecordingStudioLocation::VERSION
   end
 
   def test_engine_exists
@@ -51,40 +51,55 @@ class RecordingStudioLocationTest < Minitest::Test
   def test_dummy_gemfile_pins_recording_studio_7
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_includes gemfile, 'gem "recording_studio", "~> 7.8"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
+    assert_includes gemfile, 'gem "recording_studio", "~> 7.17"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.17.0"'
+    refute_includes gemfile, 'tag: "v7.8.0"'
     refute_includes gemfile, 'tag: "v7.7.1"'
     refute_includes gemfile, 'tag: "v7.4.0"'
     refute_includes gemfile, 'tag: "v7.3.0"'
-    assert_includes gemfile, 'gem "recording_studio_accessible", "~> 0.55"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.55.0"'
+    assert_includes gemfile, 'gem "recording_studio_accessible", "~> 0.70"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.70.0"'
+    refute_includes gemfile, 'tag: "v0.55.0"'
     refute_includes gemfile, 'tag: "v0.54.0"'
-    assert_includes gemfile, 'gem "recording_studio_root_switchable", "~> 0.16"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_root_switchable", tag: "v0.16.1"'
+    assert_includes gemfile, 'gem "recording_studio_root_switchable", "~> 0.22"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_root_switchable", tag: "v0.22.1"'
+    refute_includes gemfile, 'tag: "v0.16.1"'
     refute_includes gemfile, 'tag: "v0.16.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.2"'
-    refute_includes gemfile, 'tag: "v0.9.0"'
-    assert_includes gemfile, 'gem "recording_studio_trashable", "~> 1.2"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.2.3"'
+    assert_includes gemfile, 'gem "recording_studio_metrics", "~> 0.11"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.11.1"'
+    refute_includes gemfile, 'tag: "v0.9.2"'
+    assert_includes gemfile, 'gem "recording_studio_trashable", "~> 1.3"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.3.4"'
+    refute_includes gemfile, 'tag: "v1.2.3"'
     refute_includes gemfile, 'tag: "v1.2.0"'
-    assert_includes gemfile, 'gem "recording_studio_cache", "~> 0.7"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.7.1"'
+    assert_includes gemfile, 'gem "recording_studio_cache", "~> 0.10"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.10.0"'
+    refute_includes gemfile, 'tag: "v0.7.1"'
     refute_includes gemfile, 'tag: "v0.7.0"'
-    assert_includes gemfile, 'gem "recording_studio_api", "~> 1.19"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_api", tag: "v1.19.0"'
+    assert_includes gemfile, 'gem "recording_studio_api", "~> 1.33"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_api", tag: "v1.33.0"'
+    refute_includes gemfile, 'tag: "v1.19.0"'
     refute_includes gemfile, 'tag: "v1.15.0"'
-    assert_includes gemfile, 'gem "recording_studio_admin", "~> 2.19"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.1"'
+    assert_includes gemfile, 'gem "recording_studio_admin", "~> 2.34"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.34.1"'
+    refute_includes gemfile, 'tag: "v2.19.1"'
     refute_includes gemfile, 'tag: "v2.19.0"'
-    assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.8"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.2"'
+    assert_includes gemfile, 'gem "recording_studio_orderable", "~> 0.12"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.12.4"'
+    assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.9"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"'
+    refute_includes gemfile, 'tag: "v0.8.2"'
     refute_includes gemfile, 'tag: "v0.8.1"'
-    assert_includes gemfile, 'gem "recording_studio_moveable", "~> 6.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.0.3"'
+    assert_includes gemfile, 'gem "recording_studio_moveable", "~> 6.1"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.1.1"'
+    refute_includes gemfile, 'tag: "v6.0.3"'
     refute_includes gemfile, 'tag: "v6.0.1"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_icons", tag: "v0.4.2"'
-    assert_includes gemfile, 'gem "flat_pack", "~> 0.2"'
-    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+    assert_includes gemfile, 'gem "recording_studio_icons", "~> 0.5"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_icons", tag: "v0.5.0"'
+    refute_includes gemfile, 'tag: "v0.4.2"'
+    assert_includes gemfile, 'gem "flat_pack", "~> 0.5"'
+    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.5.42"'
+    refute_includes gemfile, 'tag: "v0.2.0"'
     refute_includes gemfile, 'tag: "v0.1.378"'
     refute_includes gemfile, "widen_recording_studio_requirement"
     refute_includes gemfile, 'ref: "1fcbafe94f8eb118f0a22182f63f5110fcc97a56"'
@@ -122,7 +137,6 @@ class RecordingStudioLocationTest < Minitest::Test
     refute_includes gemfile, 'tag: "v4.1.1"'
     refute_includes gemfile, 'tag: "v0.13.0"'
     refute_includes gemfile, 'tag: "v0.10.1"'
-    refute_includes gemfile, 'tag: "v0.10.0"'
     refute_includes gemfile, 'tag: "v0.5.1"'
     refute_includes gemfile, 'tag: "v0.1.177"'
     refute_includes gemfile, 'tag: "v0.1.133"'
@@ -302,28 +316,38 @@ class RecordingStudioLocationTest < Minitest::Test
     readme = File.read(File.expand_path("../README.md", __dir__))
 
     assert_includes readme, "RecordingStudio::Location::Location"
-    assert_includes readme, "Recording Studio `v7.8.0`"
+    assert_includes readme, "Recording Studio `v7.17.0`"
+    refute_includes readme, "Recording Studio `v7.8.0`"
     refute_includes readme, "Recording Studio `v7.7.1`"
     refute_includes readme, "Recording Studio `v7.4.0`"
     refute_includes readme, "Recording Studio `v7.3.0`"
-    assert_includes readme, "Recording Studio API `v1.19.0`"
+    assert_includes readme, "Recording Studio API `v1.33.0`"
+    refute_includes readme, "Recording Studio API `v1.19.0`"
     refute_includes readme, "Recording Studio API `v1.15.0`"
-    assert_includes readme, "FlatPack `0.2.0`"
+    assert_includes readme, "FlatPack `0.5.42`"
+    refute_includes readme, "FlatPack `0.2.0`"
     refute_includes readme, "FlatPack `0.1.378`"
     refute_includes readme, "Recording Studio `v4.7.0`"
     refute_includes readme, "FlatPack `v0.1.213`"
-    assert_includes readme, "Accessible `v0.55.0`"
+    assert_includes readme, "Accessible `v0.70.0`"
+    refute_includes readme, "Accessible `v0.55.0`"
     refute_includes readme, "Accessible `v0.54.0`"
-    assert_includes readme, "Root Switchable `v0.16.1`"
+    assert_includes readme, "Root Switchable `v0.22.1`"
+    refute_includes readme, "Root Switchable `v0.16.1`"
     refute_includes readme, "Root Switchable `v0.16.0`"
-    assert_includes readme, "Metrics `v0.9.2`"
+    assert_includes readme, "Metrics `v0.11.1`"
+    refute_includes readme, "Metrics `v0.9.2`"
     refute_includes readme, "Root Switchable `v0.9.0`"
     refute_includes readme, "Metrics `v0.2.0`"
-    assert_includes readme, "Trashable `v1.2.3`"
+    assert_includes readme, "Trashable `v1.3.4`"
+    refute_includes readme, "Trashable `v1.2.3`"
     refute_includes readme, "Trashable `v1.2.0`"
-    assert_includes readme, "Admin `v2.19.1`"
+    assert_includes readme, "Admin `v2.34.1`"
+    refute_includes readme, "Admin `v2.19.1`"
     refute_includes readme, "Admin `v2.19.0`"
-    assert_includes readme, "Cache `v0.7.1`"
+    assert_includes readme, "Orderable `v0.12.4`"
+    assert_includes readme, "Cache `v0.10.0`"
+    refute_includes readme, "Cache `v0.7.1`"
     refute_includes readme, "Cache `v0.7.0`"
     refute_includes readme, "Accessible `v0.44.0`"
     refute_includes readme, "Trashable `v0.17.0`"

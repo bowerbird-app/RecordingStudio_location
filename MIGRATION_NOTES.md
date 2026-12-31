@@ -4,14 +4,15 @@
 
 - Ruby 3.3 or newer
 - Rails 8.1 or newer
-- Recording Studio `>= 7.1, < 8.0` (gemspec floor; dummy GitHub tag `v7.8.0`)
-- Accessible dummy tag `v0.55.0`, Root Switchable dummy tag `v0.16.1`, Metrics `v0.9.2`, Trashable `v1.2.3`, Cache `v0.7.1`
-- Recording Studio API dummy tag `v1.19.0` when that gem is loaded (`>= 1.1, < 2.0`; not a gemspec dependency), Admin `v2.19.1`, Logs `v0.8.2`, Moveable `v6.0.3`, Icons `v0.4.2`
-- FlatPack `>= 0.1.315` (dummy GitHub tag `v0.2.0`)
+- Recording Studio `>= 7.1, < 8.0` (gemspec floor; dummy GitHub tag `v7.17.0`)
+- Accessible dummy tag `v0.70.0`, Root Switchable dummy tag `v0.22.1`, Metrics `v0.11.1`, Trashable `v1.3.4`, Cache `v0.10.0`
+- Recording Studio API dummy tag `v1.33.0` when that gem is loaded (`>= 1.1, < 2.0`; not a gemspec dependency), Admin `v2.34.1`, Orderable `v0.12.4`, Logs `v0.9.0`, Moveable `v6.1.1`, Icons `v0.5.0`
+- FlatPack `>= 0.1.315` (dummy GitHub tag `v0.5.42`)
 - Public RubyGems and GitHub access for dependency installation
 
 ## Upgrades
 
+- 0.17.0 moves development and dummy pins to Recording Studio `v7.17.0` and FlatPack `v0.5.42`. Dummy Accessible is `v0.70.0`, API `v1.33.0`, Admin `v2.34.1`, Orderable `v0.12.4`, Logs `v0.9.0`, Moveable `v6.1.1`, Trashable `v1.3.4`, Cache `v0.10.0`, Root Switchable `v0.22.1`, Metrics `v0.11.1`, and Icons `v0.5.0`. Gemspec floors stay `recording_studio >= 7.1, < 8.0` and `flat_pack >= 0.1.315`. No Location migration. Hosts that mount Recording Studio API 1.26 or newer must set `config.root_type` and remove `api_management_authorization_required`. Hosts moving to FlatPack 0.5 should rebuild Tailwind.
 - 0.16.0 sends Google place search and full place details to Places API (New). Enable Places API (New) on the server key. The legacy Places API is no longer called. A key with only the legacy Places API will fail search and full place details. `geocode`, `reverse`, and address-depth details stay on the Geocoding API. No Location migration.
 - 0.15.0 rejects a `country_code` that is not on the built-in country list when that field is set or changed. Blank stays valid. An existing row is checked only when its country code changes, so a saved unknown code can stay while other fields are edited. `ZZ` is an example of input that used to save and is now rejected. The list includes `XK` (Kosovo). `reverse!` does not write a country code that is not on the list, so a blank `country_code` stays blank. Place search returns that field blank. Neither raises. No Location migration.
 - 0.14.0 moves development and dummy pins to Recording Studio `v7.8.0` and FlatPack `v0.2.0`. Dummy Accessible is `v0.55.0`, API `v1.19.0`, Admin `v2.19.1`, Logs `v0.8.2`, Moveable `v6.0.3`, Trashable `v1.2.3`, Cache `v0.7.1`, and Root Switchable `v0.16.1`. Metrics `v0.9.2` and Icons `v0.4.2` stay. No Location migration. Hosts MUST run the Recording Studio 7.4, 7.5 and 7.7 migrations if they have not. flat_pack 0.2.0 is supported; hosts moving to 0.2 must remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. The dummy does not copy those Recording Studio core migrations.
