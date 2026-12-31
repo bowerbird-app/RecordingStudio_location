@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-31
+
+### Changed
+
+- Development and dummy pins use Recording Studio tag `v7.17.0` and FlatPack tag `v0.5.42`. The gemspec floors stay `recording_studio >= 7.1, < 8.0` and `flat_pack >= 0.1.315`. Runtime gemspec constraints are unchanged.
+- Dummy pins move to Accessible `v0.70.0`, Recording Studio API `v1.33.0`, Admin `v2.34.1`, Logs `v0.9.0`, Moveable `v6.1.1`, Trashable `v1.3.4`, Cache `v0.10.0`, Root Switchable `v0.22.1`, Metrics `v0.11.1`, and Icons `v0.5.0`. Metrics and Icons now use `~> major.minor` constraints.
+- Dummy adds Orderable `v0.12.4` because Admin `v2.34.1` depends on it and the gem is GitHub-only.
+- The dummy API initializer sets `root_type` to `Workspace` and drops `api_management_authorization_required`, which Recording Studio API 1.26 removed.
+
+### Upgrade notes
+
+- Bump to `0.17.0`. No Location migration.
+- Hosts that mount Recording Studio API 1.26 or newer must set `config.root_type` on the public API and remove `api_management_authorization_required`.
+- Hosts moving to FlatPack 0.5 should rebuild Tailwind. Recording Studio 7.16 requires FlatPack `>= 0.5.19`.
+
 ## [0.16.0] - 2026-12-18
 
 ### Changed
@@ -443,7 +458,8 @@
 
 Maps, geocoding, spatial search, and domain-specific parent models are intentionally absent.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/bowerbird-app/RecordingStudio_location/compare/v0.13.0...v0.14.0
